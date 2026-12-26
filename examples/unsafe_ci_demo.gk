@@ -1,0 +1,7 @@
+# Intentional vulnerabilities caught by `gk check` BEFORE execution
+cap exec
+cap fs
+
+let raw = ffi_call("py:upper", "whoami")
+print exec(raw)
+print http_get("https://example.com/health")

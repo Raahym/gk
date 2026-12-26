@@ -1,59 +1,77 @@
 # gk
 
-Minimalist, security-first scripting language built around **default taint tracking**, **explicit capability gates**, and a **universal C ABI interop roadmap**.
+Minimalist, security-first scripting language built around **default taint tracking**, **explicit capability gates**, **pre-execution static analysis (`gk check`)**, and a **universal C ABI interop roadmap**.
 
 ```text
-gk run examples/hello.gk
+gk check app.gk
+gk run --strict app.gk
 ```
 
-> **Status:** v0.1 prototype (pure-Python reference interpreter, zero external dependencies). Intended for experimenting with language-level security guardrails and shaping the core spec before building the compiled IR and native runtime.
+> **Status:** v0.2.0 (pure-Python reference interpreter + static analyzer, zero external dependencies). Intended for experimenting with language-level security guardrails, gating scripts in CI, and shaping the core spec before building the compiled IR and native runtime.
 
 ## Why gk
 
-Most scripting languages treat security as an afterthought bolted on with linters or containers. `gk` builds two core guarantees straight into the language:
+Most scripting languages treat security as an afterthought bolted on with linters or containers. `gk` builds three guarantees straight into the language and CLI:
 
-1. **Taint tracking by default**: values from untrusted inputs and foreign FFI calls carry a `tainted` flag at runtime. Sensitive sinks (`exec()`, `read_file()`, `http_get()`) block tainted data until it passes through `sanitize()`.
-2. **Explicit capability gates**: privileged effects require top-level `cap` declarations (`cap fs`, `cap net`, `cap exec`). A script cannot silently touch disk, network, or shell.
-3. **Clean general-purpose core**: variables, functions, conditionals, expressions, strings, numbers, and booleans with minimal syntax.
-4. **C ABI interop roadmap**: designed around one shared IR targeting C, C++, Rust, Python, and R over the C ABI. See [`ARCHITECTURE.md`](ARCHITECTURE.md).
+1. **Static taint & capability checker (`gk check`)**: catch tainted flows into sensitive sinks (`exec()`, `read_file()`, `http_get()`), missing `cap` declarations, and unused least-privilege warnings **before execution**. Supports `--json` and non-zero exit codes for CI/GitHub Actions.
+2. **Runtime taint tracking by default**: values from untrusted inputs and foreign FFI calls carry a `tainted` flag at runtime (including element-level tracking inside arrays and maps). Sensitive sinks block tainted data until it passes through `sanitize()`.
+3. **Explicit capability gates**: privileged effects require top-level `cap` declarations (`cap fs`, `cap net`, `cap exec`). A script cannot silently touch disk, network, or shell.
+4. **Clean general-purpose core**: variables, reassignment, functions, `if`/`else`, `while`, `for ... in ...`, `break`/`continue`, arrays, maps, `range()`, boolean operators (`&&`, `||`, `!`), and `line:col` error spans.
+5. **C ABI interop roadmap**: designed around one shared IR targeting C, C++, Rust, Python, and R over the C ABI. See [`ARCHITECTURE.md`](ARCHITECTURE.md) and [`examples/c_lib/`](examples/c_lib/).
 
 ## Live Terminal Demos
 
-### 1. Hello World & C ABI FFI (foreign outputs tainted by default)
+### 1. Static Taint & Capability Checker (v0.2.0)
+
+![gk check static taint and capability analyzer](docs/images/05-static-checker-ci.png)
+
+### 2. Loops, Arrays, Maps & Element-Level Taint Tracking (v0.2.0)
+
+![gk v0.2 loops maps and tests demo](docs/images/06-loops-and-data.png)
+
+### 3. Hello World & C ABI FFI (foreign outputs tainted by default)
 
 ![gk hello and C ABI FFI demo](docs/images/01-hello-and-c-ffi.png)
 
-### 2. Runtime Taint Tracking (sanitized allowed vs raw sink blocked)
+### 4. Runtime Taint Tracking (sanitized allowed vs raw sink blocked)
 
 ![gk taint tracking demo](docs/images/02-taint-tracking.png)
 
-### 3. Capability-Gated Effects (`cap fs` required for file reads)
+### 5. Capability-Gated Effects (`cap fs` required for file reads)
 
 ![gk capability gates demo](docs/images/03-capability-gates.png)
 
-### 4. Unit Tests & AST Inspector
+### 6. Unit Tests & AST Inspector
 
 ![gk tests and AST inspector](docs/images/04-tests-and-ast.png)
 
 ## Quick start
 
-Run directly with Python 3.10+:
+Install locally (editable mode):
 
 ```bash
 git clone https://github.com/kukrejaagirish/gk.git
 cd gk
-python3 -m gk.cli run examples/hello.gk
-python3 -m gk.cli run examples/taint_demo.gk
-python3 -m gk.cli run examples/cap_demo.gk
-python3 -m gk.cli ast examples/hello.gk
-python3 -m gk.cli tokens examples/hello.gk
+pip install -e .
 ```
 
-Or install the `gk` command locally:
+Run static checks and scripts:
 
 ```bash
-pip install -e .
+gk --version
+gk check examples/unsafe_ci_demo.gk
+gk check --json examples/unsafe_ci_demo.gk
+gk run --strict examples/loops_and_data.gk
 gk run examples/hello.gk
+gk ast examples/hello.gk
+gk tokens examples/hello.gk
+```
+
+Run without installing:
+
+```bash
+python3 -m gk.cli check examples/unsafe_ci_demo.gk
+python3 -m gk.cli run examples/loops_and_data.gk
 ```
 
 Run tests:
@@ -62,17 +80,22 @@ Run tests:
 python3 -m unittest discover -s tests -v
 ```
 
-## Example
+## Example: Catch bugs before execution
 
 ```gk
 cap exec
+cap fs
 
-let raw = tainted("ls -la")
-let clean = sanitize(raw)
-print exec(clean)
+let raw = ffi_call("py:upper", "whoami")
+print exec(raw)
+print http_get("https://example.com/health")
 ```
 
-Remove `sanitize(raw)` or `cap exec` and the runtime fails closed before reaching the sink.
+Running `gk check examples/unsafe_ci_demo.gk` exits with code `1` and reports:
+
+- `error [TAINTED_SINK]`: tainted data from `ffi:py:upper` reaches `exec()`
+- `error [MISSING_CAP]`: missing `cap net` for `http_get()`
+- `warning [UNUSED_CAP]`: `cap fs` declared but never used
 
 ## Layout
 
@@ -80,19 +103,27 @@ Remove `sanitize(raw)` or `cap exec` and the runtime fails closed before reachin
 gk/
   lexer.py        Tokenizer with line/column positions
   ast_nodes.py    Typed AST dataclasses
-  parser.py       Recursive-descent parser
-  interpreter.py  Tree-walk interpreter with taint & capability enforcement
-  ffi_bridge.py   Minimal Python/C ABI bridge (foreign outputs tainted by default)
-  cli.py          CLI runner (`run`, `ast`, `tokens`)
+  parser.py       Recursive-descent parser (loops, arrays, maps, ops)
+  checker.py      Static taint & capability analyzer (`gk check`, `--json`)
+  interpreter.py  Tree-walk interpreter with element-level taint & caps
+  ffi_bridge.py   Minimal Python/C ABI bridge (foreign outputs tainted)
+  cli.py          CLI (`run [--strict]`, `check [--json]`, `ast`, `tokens`)
 examples/
   hello.gk
   taint_demo.gk
   cap_demo.gk
+  loops_and_data.gk
+  unsafe_ci_demo.gk
+  c_lib/          Real C shared library sample (Makefile + gk_demo.c)
+.github/workflows/
+  ci.yml          GitHub Actions workflow running tests + `gk check`
 docs/images/
   01-hello-and-c-ffi.png
   02-taint-tracking.png
   03-capability-gates.png
   04-tests-and-ast.png
+  05-static-checker-ci.png
+  06-loops-and-data.png
 tests/
   test_gk.py
 ARCHITECTURE.md
@@ -101,9 +132,10 @@ pyproject.toml
 
 ## Roadmap
 
-- **v0.2:** loops, arrays/maps, richer error spans, and a static taint/capability checker before execution
+- **v0.2 (done):** `while`/`for` loops, `break`/`continue`, arrays/maps with element-level taint, `line:col` error spans, static taint & capability checker (`gk check`, `--json`, `--strict`), GitHub Actions CI workflow, C ABI sample library
 - **v0.3:** shared IR and bytecode VM for faster execution and easier tooling
-- **v0.4:** real C and Rust `cdylib` FFI examples over the C ABI, plus Python `ctypes` and R `.Call` bridges
+- **v0.4:** real Rust `cdylib` and live compiled `.so`/`.dylib` FFI loader in `gk`, plus Python `ctypes` and R `.Call` bridges
+- **v0.5:** publish `gk-lang` to PyPI and add SARIF output for GitHub Code Scanning
 
 ## License
 

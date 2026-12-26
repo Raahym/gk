@@ -1,0 +1,24 @@
+# gk v0.2 demo: loops, arrays, maps, and element-level taint tracking
+let items = ["auth", "billing", "audit"]
+push(items, "alerts")
+
+print "modules: " + len(items)
+for m in items {
+  print " - " + m
+}
+
+let sum = 0
+let i = 1
+while i <= 5 {
+  sum = sum + i
+  i = i + 1
+}
+print "sum(1..5) = " + sum
+
+let req = {
+  "user": "girish",
+  "payload": tainted("'; DROP TABLE users;--")
+}
+
+print "user tainted: " + is_tainted(req["user"])
+print "payload tainted: " + is_tainted(req["payload"])

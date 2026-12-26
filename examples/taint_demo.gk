@@ -1,0 +1,6 @@
+# taint tracking demo
+cap exec
+
+let raw = tainted("ls -la")
+let clean = sanitize(raw)
+print exec(clean)

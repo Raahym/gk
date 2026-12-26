@@ -1,0 +1,5 @@
+# capability enforcement demo (remove `cap fs` to see it fail)
+cap fs
+
+let path = "README.md"
+print read_file(path)

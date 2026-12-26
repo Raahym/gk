@@ -1,0 +1,11 @@
+# gk v0.1 basic demo
+fn greet(name) {
+  return "hello, " + name
+}
+
+let msg = greet("girish")
+print msg
+
+let n = ffi_call("c:strlen", "hello")
+print n
+print is_tainted(n)

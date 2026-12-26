@@ -3,7 +3,10 @@ from typing import List
 
 
 class LexError(SyntaxError):
-    pass
+    def __init__(self, message: str, line: int = 0, col: int = 0):
+        super().__init__(message)
+        self.line = line
+        self.col = col
 
 
 KEYWORDS = {
@@ -12,6 +15,11 @@ KEYWORDS = {
     "return": "RETURN",
     "if": "IF",
     "else": "ELSE",
+    "while": "WHILE",
+    "for": "FOR",
+    "in": "IN",
+    "break": "BREAK",
+    "continue": "CONTINUE",
     "print": "PRINT",
     "cap": "CAP",
     "true": "TRUE",
@@ -26,15 +34,20 @@ SINGLE_CHAR_TOKENS = {
     ")": "RPAREN",
     "{": "LBRACE",
     "}": "RBRACE",
+    "[": "LBRACKET",
+    "]": "RBRACKET",
+    ":": "COLON",
     ",": "COMMA",
     ";": "SEMICOLON",
     "+": "PLUS",
     "-": "MINUS",
     "*": "STAR",
     "/": "SLASH",
+    "%": "PERCENT",
     "=": "EQUAL",
     "<": "LT",
     ">": "GT",
+    "!": "BANG",
 }
 
 TWO_CHAR_TOKENS = {
@@ -42,6 +55,8 @@ TWO_CHAR_TOKENS = {
     "!=": "BANGEQ",
     "<=": "LTEQ",
     ">=": "GTEQ",
+    "&&": "ANDAND",
+    "||": "OROR",
 }
 
 
@@ -120,7 +135,7 @@ def tokenize(source: str) -> List[Token]:
                     buf.append(source[i])
                     i += 1
             if i >= n:
-                raise LexError(f"Unterminated string at {start_line}:{start_col}")
+                raise LexError(f"Unterminated string at {start_line}:{start_col}", start_line, start_col)
             i += 1
             col += 1
             tokens.append(Token("STRING", "".join(buf), start_line, start_col))
@@ -149,7 +164,7 @@ def tokenize(source: str) -> List[Token]:
             tokens.append(Token(kind, word, line, start_col))
             continue
 
-        raise LexError(f"Unexpected character {ch!r} at {line}:{col}")
+        raise LexError(f"Unexpected character {ch!r} at {line}:{col}", line, col)
 
     tokens.append(Token("EOF", "", line, col))
     return tokens

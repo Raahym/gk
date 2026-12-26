@@ -1,5 +1,5 @@
 from dataclasses import dataclass, field
-from typing import Any, List, Optional
+from typing import Any, List, Optional, Tuple
 
 
 @dataclass
@@ -25,6 +25,19 @@ class LetStmt(Node):
 
 
 @dataclass
+class AssignStmt(Node):
+    name: str = ""
+    expr: Optional[Node] = None
+
+
+@dataclass
+class IndexAssignStmt(Node):
+    target: Optional[Node] = None
+    index: Optional[Node] = None
+    expr: Optional[Node] = None
+
+
+@dataclass
 class PrintStmt(Node):
     expr: Optional[Node] = None
 
@@ -32,6 +45,16 @@ class PrintStmt(Node):
 @dataclass
 class ReturnStmt(Node):
     expr: Optional[Node] = None
+
+
+@dataclass
+class BreakStmt(Node):
+    pass
+
+
+@dataclass
+class ContinueStmt(Node):
+    pass
 
 
 @dataclass
@@ -44,6 +67,19 @@ class IfStmt(Node):
     condition: Optional[Node] = None
     then_branch: Optional[Block] = None
     else_branch: Optional[Block] = None
+
+
+@dataclass
+class WhileStmt(Node):
+    condition: Optional[Node] = None
+    body: Optional[Block] = None
+
+
+@dataclass
+class ForStmt(Node):
+    var_name: str = ""
+    iterable: Optional[Node] = None
+    body: Optional[Block] = None
 
 
 @dataclass
@@ -92,6 +128,22 @@ class SanitizeExpr(Node):
 class FfiCallExpr(Node):
     target: str = ""
     args: List[Node] = field(default_factory=list)
+
+
+@dataclass
+class ArrayLiteral(Node):
+    elements: List[Node] = field(default_factory=list)
+
+
+@dataclass
+class MapLiteral(Node):
+    entries: List[Tuple[Node, Node]] = field(default_factory=list)
+
+
+@dataclass
+class IndexExpr(Node):
+    target: Optional[Node] = None
+    index: Optional[Node] = None
 
 
 @dataclass

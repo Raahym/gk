@@ -1,7 +1,7 @@
 ---
 name: Bug report
 about: Something in gk is broken or behaves unexpectedly
- title: "[bug] "
+title: "[bug] "
 labels: bug
 assignees: ''
 ---

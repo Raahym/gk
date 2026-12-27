@@ -1,7 +1,7 @@
 ---
 name: Feature request
 about: Suggest an improvement to the language, checker, or tooling
- title: "[feature] "
+title: "[feature] "
 labels: enhancement
 assignees: ''
 ---

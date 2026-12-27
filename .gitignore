@@ -4,3 +4,7 @@ __pycache__/
 dist/
 build/
 .venv/
+
+/examples/cpp_abi/libgk_demo.so
+/examples/cpp_abi/libgk_demo.dylib
+/examples/cpp_abi/gk_demo.dll

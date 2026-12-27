@@ -2,6 +2,7 @@
 
 [![gk CI](https://github.com/kukrejaagirish/gk/actions/workflows/ci.yml/badge.svg)](https://github.com/kukrejaagirish/gk/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![PyPI](https://img.shields.io/pypi/v/gk-lang)](https://pypi.org/project/gk-lang/)
 [![Release](https://img.shields.io/github/v/release/kukrejaagirish/gk)](https://github.com/kukrejaagirish/gk/releases/latest)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776AB.svg)](pyproject.toml)
 
@@ -10,12 +11,12 @@
 Try it in one command (zero external dependencies):
 
 ```bash
-pip install git+https://github.com/kukrejaagirish/gk
+pip install gk-lang
 gk check app.gk
 gk run --strict app.gk
 ```
 
-> **Status:** v0.2.0 (pure-Python reference interpreter + static analyzer, zero external dependencies). Intended for experimenting with language-level security guardrails, gating scripts in CI, and shaping the core spec before building the compiled IR and native runtime.
+> **Status:** v0.2.1 (pure-Python reference interpreter + static analyzer, zero external dependencies). Intended for experimenting with language-level security guardrails, gating scripts in CI, and shaping the core spec before building the compiled IR and native runtime.
 
 ## Why gk
 
@@ -114,14 +115,12 @@ before the script ever runs. Add it to your `.pre-commit-config.yaml`:
 ```yaml
 repos:
   - repo: https://github.com/kukrejaagirish/gk
-    rev: v0.2.0  # bump as new releases are cut
+    rev: v0.2.1  # bump as new releases are cut
     hooks:
       - id: gk-check
 ```
 
-The hook definition (`.pre-commit-hooks.yaml`) was added after the `v0.2.0`
-tag, so until the next release, point `rev` at a commit that contains that
-file. pre-commit builds the hook in its own Python environment, which must
+Pre-commit builds the hook in its own Python environment, which must
 provide Python 3.10 or newer, as `gk` requires. Every staged `.gk` file is
 checked, and the hook exits non-zero if any of them has errors.
 
@@ -163,7 +162,7 @@ pyproject.toml
 - **v0.2 (done):** `while`/`for` loops, `break`/`continue`, arrays/maps with element-level taint, `line:col` error spans, static taint & capability checker (`gk check`, `--json`, `--strict`), GitHub Actions CI workflow, C ABI sample library
 - **v0.3:** shared IR and bytecode VM for faster execution and easier tooling
 - **v0.4:** real Rust `cdylib` and live compiled `.so`/`.dylib` FFI loader in `gk`, plus Python `ctypes` and R `.Call` bridges
-- **v0.5:** publish `gk-lang` to PyPI and add SARIF output for GitHub Code Scanning
+- **v0.5:** SARIF output for GitHub Code Scanning (`gk-lang` published to PyPI in v0.2.1)
 
 ## License
 

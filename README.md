@@ -1,10 +1,10 @@
 # gk
 
-[![gk CI](https://github.com/kukrejaagirish/gk/actions/workflows/ci.yml/badge.svg)](https://github.com/kukrejaagirish/gk/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![PyPI](https://img.shields.io/pypi/v/gk-lang)](https://pypi.org/project/gk-lang/)
-[![Release](https://img.shields.io/github/v/release/kukrejaagirish/gk)](https://github.com/kukrejaagirish/gk/releases/latest)
-[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776AB.svg)](pyproject.toml)
+![gk CI](https://github.com/kukrejaagirish/gk/actions/workflows/ci.yml/badge.svg)
+![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)
+![PyPI](https://img.shields.io/pypi/v/gk-lang)
+![Release](https://img.shields.io/github/v/release/kukrejaagirish/gk)
+![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776AB.svg)
 
 **A security-first scripting language where untrusted data is tainted by default, privileged effects require explicit capability gates, and unsafe flows fail both in CI and at runtime.**
 
@@ -53,6 +53,10 @@ Most scripting languages treat security as an afterthought bolted on with linter
 ### 6. Unit Tests & AST Inspector
 
 ![gk tests and AST inspector](docs/images/04-tests-and-ast.png)
+
+### 7. Windows CMD (`pip install gk-lang` v0.2.1 from PyPI)
+
+![gk check running on Windows CMD from PyPI](docs/images/07-windows-cmd-check.png)
 
 ## Quick start
 
@@ -151,6 +155,7 @@ docs/images/
   04-tests-and-ast.png
   05-static-checker-ci.png
   06-loops-and-data.png
+  07-windows-cmd-check.png
 tests/
   test_gk.py
 ARCHITECTURE.md

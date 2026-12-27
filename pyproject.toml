@@ -4,12 +4,43 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "gk-lang"
-version = "0.2.0"
+version = "0.2.1"
 description = "Minimalist, security-first scripting language with built-in taint tracking, capability gates, static checking, and a C ABI interop architecture."
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
 authors = [{ name = "Girish Ramesh Kukreja" }]
+keywords = [
+    "security",
+    "taint-analysis",
+    "static-analysis",
+    "programming-language",
+    "scripting-language",
+    "appsec",
+    "capability-security",
+    "cybersecurity",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Information Technology",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Security",
+    "Topic :: Software Development :: Interpreters",
+    "Topic :: Software Development :: Quality Assurance",
+]
+
+[project.urls]
+Homepage = "https://github.com/kukrejaagirish/gk"
+Repository = "https://github.com/kukrejaagirish/gk"
+Issues = "https://github.com/kukrejaagirish/gk/issues"
+Documentation = "https://github.com/kukrejaagirish/gk#readme"
 
 [project.scripts]
 gk = "gk.cli:main"

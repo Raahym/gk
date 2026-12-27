@@ -159,7 +159,7 @@ pyproject.toml
 
 ## Roadmap
 
-- **v0.2 (done):** `while`/`for` loops, `break`/`continue`, arrays/maps with element-level taint, `line:col` error spans, static taint & capability checker (`gk check`, `--json`, `--strict`), GitHub Actions CI workflow, C ABI sample library
+- **v0.2 (done):** `while`/`for` loops, `break`/`continue`, arrays/maps with element-level taint, `line:col` error spans, static taint & capability checker (`gk check`, `--json`) and `gk run --strict`, GitHub Actions CI workflow, C ABI sample library
 - **v0.3:** shared IR and bytecode VM for faster execution and easier tooling
 - **v0.4:** real Rust `cdylib` and live compiled `.so`/`.dylib` FFI loader in `gk`, plus Python `ctypes` and R `.Call` bridges
 - **v0.5:** SARIF output for GitHub Code Scanning (`gk-lang` published to PyPI in v0.2.1)

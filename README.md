@@ -1,8 +1,16 @@
 # gk
 
-Minimalist, security-first scripting language built around **default taint tracking**, **explicit capability gates**, **pre-execution static analysis (`gk check`)**, and a **universal C ABI interop roadmap**.
+[![gk CI](https://github.com/kukrejaagirish/gk/actions/workflows/ci.yml/badge.svg)](https://github.com/kukrejaagirish/gk/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/kukrejaagirish/gk)](https://github.com/kukrejaagirish/gk/releases/latest)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776AB.svg)](pyproject.toml)
 
-```text
+**A security-first scripting language where untrusted data is tainted by default, privileged effects require explicit capability gates, and unsafe flows fail both in CI and at runtime.**
+
+Try it in one command (zero external dependencies):
+
+```bash
+pip install git+https://github.com/kukrejaagirish/gk
 gk check app.gk
 gk run --strict app.gk
 ```
